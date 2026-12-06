@@ -1,6 +1,6 @@
 # API REST — Preventa Móvil (Distribuidora Nova Abarrotes, S.A. de C.V.)
 
-Servicio web de tipo **REST** desarrollado como parte del **Proyecto Integrador (Etapas 1, 2 y 3)** para la asignatura *Tecnologías de Construcción Web* (UVM Campus Reforma).
+Servicio web de tipo **REST** desarrollado como parte del **Proyecto Integrador (Etapas 1, 2 y 3)** para la asignatura *Tecnologías de Construcción Web*.
 
 ## Descripción del Proyecto
 
