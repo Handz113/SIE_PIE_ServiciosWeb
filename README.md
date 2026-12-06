@@ -13,7 +13,7 @@ Servicio web de tipo **REST** desarrollado como parte del **Proyecto Integrador 
 El sistema sigue una arquitectura en cuatro capas (Presentación, Servicios, Negocio y Datos) bajo el estilo arquitectónico **REST**:
 
 * **Protocolo y Formato:** HTTP/HTTPS con intercambio de mensajes en **JSON**.
-* **Backend (Servicio Web):** Python (Flask) / Java (Spring Boot) *(ajustar según el lenguaje final implementado en la Etapa 3)*.
+* **Backend (Servicio Web):** Node.js (JavaScript).
 * **Base de Datos:** PostgreSQL (o MySQL para entorno de pruebas).
 * **Cliente Previsto:** Aplicación móvil Android (Kotlin).
 * **Herramientas de Prueba:** Postman / Insomnia.
@@ -93,25 +93,15 @@ Todos los recursos están versionados bajo el prefijo `/v1` y devuelven respuest
    ```
 
 2. **Instalar dependencias:**
-   * *Si usas Python (Flask):*
-     ```bash
-     python -m venv venv
-     source venv/bin/activate  # En Windows: venv\Scripts\activate
-     pip install -r requirements.txt
-     ```
-   * *Si usas Node.js (Express):*
-     ```bash
-     npm install
-     ```
+   ```bash
+   npm install
+   ```
 
 3. **Configurar variables de entorno:**
    Crea un archivo `.env` en la raíz con las credenciales de la base de datos y el puerto del servidor.
 
 4. **Iniciar el servidor:**
    ```bash
-   # Ejemplo Python:
-   python app.py
-   # Ejemplo Node.js:
    npm start
    ```
 
@@ -119,7 +109,7 @@ Todos los recursos están versionados bajo el prefijo `/v1` y devuelven respuest
 
 ## Pruebas con Postman / Insomnia
 
-1. Inicia el servidor local (por defecto en `http://localhost:5000` o `http://localhost:3000`).
+1. Inicia el servidor local (por defecto en `http://localhost:3000`).
 2. Importa la colección de pruebas (o configura las peticiones manualmente).
 3. Para peticiones `POST` y `PUT`, selecciona la pestaña **Body -> raw -> JSON** e incluye el encabezado `Content-Type: application/json`.
 4. Verifica los códigos de estado esperados (`200`, `201`, `204`, `400`, `404`, `409`) y guarda las capturas de pantalla como evidencia para la sección **3.4 Testeo del servicio web**.
