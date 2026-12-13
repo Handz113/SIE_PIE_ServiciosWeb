@@ -205,3 +205,45 @@ export async function findProductoById(id) {
   const producto = PRODUCTOS_SEMILLA.find((item) => item.id === id);
   return producto ? { ...producto } : null;
 }
+
+/**
+ * Aplica de forma atómica un conjunto de movimientos de inventario.
+ *
+ * Cada movimiento es `{ productoId, cantidad }`: una cantidad positiva reserva
+ * (descuenta existencias) y una negativa libera (devuelve existencias).
+ * Primero se validan todos los movimientos y solo si todos son posibles se aplican,
+ * por lo que nunca queda un pedido con reservas a medias.
+ *
+ * @returns {{ ok: true } | { ok: false, faltantes: Array<object> }}
+ */
+export function aplicarMovimientosInventario(movimientos) {
+  const faltantes = [];
+
+  for (const { productoId, cantidad } of movimientos) {
+    const producto = PRODUCTOS_SEMILLA.find((item) => item.id === productoId);
+    if (!producto) {
+      faltantes.push({ producto_id: productoId, motivo: 'PRODUCTO_INEXISTENTE' });
+      continue;
+    }
+    if (cantidad > 0 && producto.existencias < cantidad) {
+      faltantes.push({
+        producto_id: productoId,
+        nombre: producto.nombre,
+        solicitado: cantidad,
+        disponible: producto.existencias,
+        motivo: 'EXISTENCIAS_INSUFICIENTES',
+      });
+    }
+  }
+
+  if (faltantes.length > 0) {
+    return { ok: false, faltantes };
+  }
+
+  for (const { productoId, cantidad } of movimientos) {
+    const producto = PRODUCTOS_SEMILLA.find((item) => item.id === productoId);
+    producto.existencias -= cantidad;
+  }
+
+  return { ok: true };
+}
