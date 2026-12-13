@@ -8,15 +8,18 @@ import {
   obtenerPedido,
 } from '../controllers/pedidos.controller.js';
 
+/**
+ * Router del módulo de pedidos (CRUD), montado en `src/app.js` bajo `/v1/pedidos`.
+ * Todas las rutas requieren `Authorization: Bearer <token>` obtenido en `POST /v1/autenticacion`.
+ */
 const router = Router();
 
-// Todas las operaciones sobre pedidos requieren un token JWT válido (Authorization: Bearer <token>).
 router.use(verificarToken);
 
-router.post('/', crearPedido);          // Create  -> POST   /v1/pedidos
-router.get('/', listarPedidos);         // Read    -> GET    /v1/pedidos
-router.get('/:id', obtenerPedido);      // Read    -> GET    /v1/pedidos/:id
-router.put('/:id', actualizarPedido);   // Update  -> PUT    /v1/pedidos/:id
-router.delete('/:id', cancelarPedido);  // Delete  -> DELETE /v1/pedidos/:id (baja lógica)
+router.post('/', crearPedido);         // CREATE  POST   /v1/pedidos
+router.get('/', listarPedidos);        // READ    GET    /v1/pedidos
+router.get('/:id', obtenerPedido);     // READ    GET    /v1/pedidos/:id
+router.put('/:id', actualizarPedido);  // UPDATE  PUT    /v1/pedidos/:id
+router.delete('/:id', cancelarPedido); // DELETE  DELETE /v1/pedidos/:id
 
 export default router;

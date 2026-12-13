@@ -1,4 +1,3 @@
-import { HttpError } from '../middlewares/error.middleware.js';
 import {
   actualizarPedido as actualizarPedidoService,
   cancelarPedido as cancelarPedidoService,
@@ -6,25 +5,26 @@ import {
   listarPedidos as listarPedidosService,
   obtenerPedido as obtenerPedidoService,
 } from '../services/pedidos.service.js';
+import { HttpError } from '../middlewares/error.middleware.js';
 
 /**
- * Verifica que el cuerpo de la petición sea un objeto JSON (no arreglo, no vacío).
+ * Validación de entrada común a POST y PUT: el cuerpo debe ser un objeto JSON.
+ * Las reglas de negocio (productos, cantidades, existencias, estado) se validan en el servicio.
  */
 function exigirCuerpoJson(req) {
+  if (!req.is('application/json')) {
+    throw new HttpError(415, 'Tipo de contenido no soportado', "Envía el cuerpo con 'Content-Type: application/json'.");
+  }
   const cuerpo = req.body;
-  if (!cuerpo || typeof cuerpo !== 'object' || Array.isArray(cuerpo)) {
-    throw new HttpError(
-      400,
-      'Cuerpo inválido',
-      'La petición debe enviar un objeto JSON con el encabezado Content-Type: application/json.',
-    );
+  if (cuerpo === null || typeof cuerpo !== 'object' || Array.isArray(cuerpo)) {
+    throw new HttpError(400, 'Datos inválidos', 'El cuerpo de la petición debe ser un objeto JSON.');
   }
   return cuerpo;
 }
 
 /**
  * CREATE — `POST /v1/pedidos`
- * El vendedor (o el cliente) envía el carrito; se valida, se reservan existencias y se crea el pedido.
+ * Momento de la preventa: el vendedor (o el cliente) confirma el carrito en la app.
  */
 export async function crearPedido(req, res, next) {
   try {
@@ -33,16 +33,11 @@ export async function crearPedido(req, res, next) {
 
     if (repetido) {
       res.set('Idempotent-Replayed', 'true');
-      return res.status(200).json({
-        ...pedido,
-        mensaje: 'El pedido ya había sido registrado con esta clave de idempotencia; no se duplicó.',
-      });
+      return res.status(200).json({ ...pedido, mensaje: 'El pedido ya había sido registrado con esta clave de idempotencia.' });
     }
 
-    return res
-      .status(201)
-      .location(`/v1/pedidos/${pedido.pedido_id}`)
-      .json({ ...pedido, mensaje: 'Pedido registrado y existencias reservadas correctamente.' });
+    res.location(`/v1/pedidos/${pedido.pedido_id}`);
+    return res.status(201).json({ ...pedido, mensaje: 'Pedido registrado y existencias reservadas correctamente.' });
   } catch (error) {
     return next(error);
   }
@@ -50,7 +45,7 @@ export async function crearPedido(req, res, next) {
 
 /**
  * READ — `GET /v1/pedidos`
- * Historial de pedidos: el cliente ve solo los suyos; el vendedor puede filtrar por cliente y estado.
+ * Momento de la preventa: historial de pedidos del cliente o de la ruta del vendedor.
  */
 export async function listarPedidos(req, res, next) {
   try {
@@ -63,6 +58,7 @@ export async function listarPedidos(req, res, next) {
 
 /**
  * READ — `GET /v1/pedidos/:id`
+ * Momento de la preventa: seguimiento y consulta del detalle de un pedido.
  */
 export async function obtenerPedido(req, res, next) {
   try {
@@ -75,7 +71,7 @@ export async function obtenerPedido(req, res, next) {
 
 /**
  * UPDATE — `PUT /v1/pedidos/:id`
- * Reemplaza las partidas de un pedido CONFIRMADO y ajusta las reservas de inventario.
+ * Momento de la preventa: el cliente pide cambiar cantidades antes de que el almacén surta.
  */
 export async function actualizarPedido(req, res, next) {
   try {
@@ -89,12 +85,12 @@ export async function actualizarPedido(req, res, next) {
 
 /**
  * DELETE — `DELETE /v1/pedidos/:id`
- * Baja lógica: el pedido queda CANCELADO y se liberan sus existencias.
+ * Momento de la preventa: el cliente cancela antes del surtido; baja lógica y liberación de stock.
  */
 export async function cancelarPedido(req, res, next) {
   try {
     await cancelarPedidoService(req.usuario, req.params.id);
-    return res.status(204).end();
+    return res.status(204).send();
   } catch (error) {
     return next(error);
   }
