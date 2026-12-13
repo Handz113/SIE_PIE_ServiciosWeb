@@ -14,6 +14,7 @@ function crearHashPassword(password, salt) {
  * - vendedor@novaabarrotes.com / Nova2026! (VENDEDOR)
  * - preventa@novaabarrotes.com / Preventa2026! (VENDEDOR)
  * - cliente@novaabarrotes.com  / Cliente2026! (CLIENTE)
+ * - cliente2@novaabarrotes.com / Cliente2026! (CLIENTE)
  */
 const USUARIOS_SEMILLA = [
   {
@@ -42,6 +43,15 @@ const USUARIOS_SEMILLA = [
     activo: true,
     passwordSalt: 'nova-salt-104',
     passwordHash: crearHashPassword('Cliente2026!', 'nova-salt-104'),
+  },
+  {
+    id: 105,
+    nombre: 'Miscelánea Don Pepe',
+    correo: 'cliente2@novaabarrotes.com',
+    rol: 'CLIENTE',
+    activo: true,
+    passwordSalt: 'nova-salt-105',
+    passwordHash: crearHashPassword('Cliente2026!', 'nova-salt-105'),
   },
 ];
 
