@@ -1,0 +1,122 @@
+newman
+
+Nova Abarrotes — API REST Preventa (Etapa 3)
+
+❏ 0. Autenticación
+↳ Login vendedor
+  POST http://localhost:3000/v1/autenticacion [200 OK, 619B, 87ms]
+  ✓  Código 200
+
+↳ Login cliente (104)
+  POST http://localhost:3000/v1/autenticacion [200 OK, 619B, 125ms]
+  ✓  Código 200
+
+↳ Login cliente 2 (105)
+  POST http://localhost:3000/v1/autenticacion [200 OK, 621B, 203ms]
+  ✓  Código 200
+
+❏ 1. CREATE — POST /v1/pedidos
+↳ Crear pedido (201)
+  POST http://localhost:3000/v1/pedidos [201 Created, 1kB, 23ms]
+  ✓  Código 201
+  ✓  Estado CONFIRMADO
+  ✓  Total = 345×5 + 384×2 = 2493
+  ✓  Encabezado Location
+
+↳ Reenvío con misma idempotency_key (200, no duplica)
+  POST http://localhost:3000/v1/pedidos [200 OK, 1.01kB, 7ms]
+  ✓  Código 200
+  ✓  Mismo pedido
+
+↳ Partidas vacías (400)
+  POST http://localhost:3000/v1/pedidos [400 Bad Request, 328B, 17ms]
+  ✓  Código 400
+
+↳ Cantidad inválida (400)
+  POST http://localhost:3000/v1/pedidos [400 Bad Request, 402B, 4ms]
+  ✓  Código 400
+  ✓  Indica el campo con error
+
+↳ Producto inexistente (400)
+  POST http://localhost:3000/v1/pedidos [400 Bad Request, 359B, 5ms]
+  ✓  Código 400
+
+↳ Existencias insuficientes (409)
+  POST http://localhost:3000/v1/pedidos [409 Conflict, 513B, 3ms]
+  ✓  Código 409
+  ✓  Lista faltantes
+
+↳ JSON mal formado (400)
+  POST http://localhost:3000/v1/pedidos [400 Bad Request, 319B, 7ms]
+  ✓  Código 400
+
+↳ Sin token (401)
+  POST http://localhost:3000/v1/pedidos [401 Unauthorized, 330B, 2ms]
+  ✓  Código 401
+
+↳ Cliente a nombre de otro (403)
+  POST http://localhost:3000/v1/pedidos [403 Forbidden, 318B, 2ms]
+  ✓  Código 403
+
+❏ 2. READ — GET /v1/pedidos
+↳ Detalle del pedido (200)
+  GET http://localhost:3000/v1/pedidos/501 [200 OK, 899B, 3ms]
+  ✓  Código 200
+  ✓  Trae 2 partidas
+
+↳ Pedido de otro cliente (403)
+  GET http://localhost:3000/v1/pedidos/501 [403 Forbidden, 316B, 3ms]
+  ✓  Código 403
+
+↳ Pedido inexistente (404)
+  GET http://localhost:3000/v1/pedidos/99999 [404 Not Found, 311B, 2ms]
+  ✓  Código 404
+
+↳ Listado de mis pedidos (200)
+  GET http://localhost:3000/v1/pedidos [200 OK, 966B, 3ms]
+  ✓  Código 200
+  ✓  Solo pedidos propios
+
+❏ 3. UPDATE — PUT /v1/pedidos/:id
+↳ Modificar partidas (200)
+  PUT http://localhost:3000/v1/pedidos/501 [200 OK, 995B, 2ms]
+  ✓  Código 200
+  ✓  Total recalculado = 3078
+
+❏ 4. DELETE — DELETE /v1/pedidos/:id
+↳ Cancelar pedido (204)
+  DELETE http://localhost:3000/v1/pedidos/501 [204 No Content, 111B, 2ms]
+  ✓  Código 204
+
+↳ Consultar pedido cancelado (200, CANCELADO)
+  GET http://localhost:3000/v1/pedidos/501 [200 OK, 927B, 3ms]
+  ✓  Código 200
+  ✓  Baja lógica
+
+↳ Modificar pedido cancelado (409)
+  PUT http://localhost:3000/v1/pedidos/501 [409 Conflict, 359B, 2ms]
+  ✓  Código 409
+
+↳ Cancelar de nuevo (409)
+  DELETE http://localhost:3000/v1/pedidos/501 [409 Conflict, 358B, 2ms]
+  ✓  Código 409
+
+┌─────────────────────────┬───────────────────┬──────────────────┐
+│                         │          executed │           failed │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│              iterations │                 1 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│                requests │                21 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│            test-scripts │                21 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│      prerequest-scripts │                 1 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│              assertions │                31 │                0 │
+├─────────────────────────┴───────────────────┴──────────────────┤
+│ total run duration: 964ms                                      │
+├────────────────────────────────────────────────────────────────┤
+│ total data received: 7.16kB (approx)                           │
+├────────────────────────────────────────────────────────────────┤
+│ average response time: 24ms [min: 2ms, max: 203ms, s.d.: 50ms] │
+└────────────────────────────────────────────────────────────────┘
