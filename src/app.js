@@ -1,4 +1,5 @@
 import express from 'express';
+import healthRoutes from './routes/health.routes.js';
 import authRoutes from './routes/auth.routes.js';
 import catalogoRoutes from './routes/catalogo.routes.js';
 import pedidosRoutes from './routes/pedidos.routes.js';
@@ -23,6 +24,7 @@ app.use((req, res, next) => {
 });
 
 // Montaje modular de rutas bajo el prefijo /v1
+app.use('/v1', healthRoutes);
 app.use('/v1', authRoutes);
 app.use('/v1', catalogoRoutes);
 app.use('/v1/pedidos', pedidosRoutes);

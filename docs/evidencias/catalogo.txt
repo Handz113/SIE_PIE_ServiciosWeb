@@ -1,0 +1,101 @@
+newman
+
+Nova Abarrotes | Sesión, catálogo y monitoreo
+
+→ Disponibilidad
+  GET http://localhost:3000/v1/health [200 OK, 341B, 41ms]
+  ✓  HTTP 200
+  ✓  Respuesta JSON
+  ✓  Contenido esperado
+
+→ Inicio de sesión
+  POST http://localhost:3000/v1/autenticacion [200 OK, 619B, 75ms]
+  ✓  HTTP 200
+  ✓  Respuesta JSON
+  ✓  Contenido esperado
+
+→ Contraseña incorrecta
+  POST http://localhost:3000/v1/autenticacion [401 Unauthorized, 327B, 60ms]
+  ✓  HTTP 401
+  ✓  Respuesta JSON
+  ✓  Contenido esperado
+
+→ Credenciales incompletas
+  POST http://localhost:3000/v1/autenticacion [400 Bad Request, 364B, 7ms]
+  ✓  HTTP 400
+  ✓  Respuesta JSON
+  ✓  Contenido esperado
+
+→ JSON incompleto
+  POST http://localhost:3000/v1/autenticacion [400 Bad Request, 319B, 6ms]
+  ✓  HTTP 400
+  ✓  Respuesta JSON
+  ✓  Contenido esperado
+
+→ Categorías
+  GET http://localhost:3000/v1/categorias [200 OK, 785B, 6ms]
+  ✓  HTTP 200
+  ✓  Respuesta JSON
+  ✓  Contenido esperado
+
+→ Paginación
+  GET http://localhost:3000/v1/productos?page=1&limit=2 [200 OK, 816B, 5ms]
+  ✓  HTTP 200
+  ✓  Respuesta JSON
+  ✓  Contenido esperado
+
+→ Buscar arroz
+  GET http://localhost:3000/v1/productos?buscar=ARROZ [200 OK, 575B, 4ms]
+  ✓  HTTP 200
+  ✓  Respuesta JSON
+  ✓  Contenido esperado
+
+→ Filtrar alimentos
+  GET http://localhost:3000/v1/productos?categoriaId=1 [200 OK, 1.05kB, 4ms]
+  ✓  HTTP 200
+  ✓  Respuesta JSON
+  ✓  Contenido esperado
+
+→ Detalle del producto
+  GET http://localhost:3000/v1/productos/1 [200 OK, 493B, 5ms]
+  ✓  HTTP 200
+  ✓  Respuesta JSON
+  ✓  Contenido esperado
+
+→ Producto inexistente
+  GET http://localhost:3000/v1/productos/999999 [404 Not Found, 316B, 4ms]
+  ✓  HTTP 404
+  ✓  Respuesta JSON
+  ✓  Contenido esperado
+
+→ Página inválida
+  GET http://localhost:3000/v1/productos?page=0 [400 Bad Request, 314B, 2ms]
+  ✓  HTTP 400
+  ✓  Respuesta JSON
+  ✓  Contenido esperado
+
+→ Ruta desconocida
+  GET http://localhost:3000/v1/ruta-inexistente [404 Not Found, 318B, 2ms]
+  ✓  HTTP 404
+  ✓  Respuesta JSON
+  ✓  Contenido esperado
+
+┌─────────────────────────┬──────────────────┬──────────────────┐
+│                         │         executed │           failed │
+├─────────────────────────┼──────────────────┼──────────────────┤
+│              iterations │                1 │                0 │
+├─────────────────────────┼──────────────────┼──────────────────┤
+│                requests │               13 │                0 │
+├─────────────────────────┼──────────────────┼──────────────────┤
+│            test-scripts │               13 │                0 │
+├─────────────────────────┼──────────────────┼──────────────────┤
+│      prerequest-scripts │                0 │                0 │
+├─────────────────────────┼──────────────────┼──────────────────┤
+│              assertions │               39 │                0 │
+├─────────────────────────┴──────────────────┴──────────────────┤
+│ total run duration: 535ms                                     │
+├───────────────────────────────────────────────────────────────┤
+│ total data received: 3.79kB (approx)                          │
+├───────────────────────────────────────────────────────────────┤
+│ average response time: 17ms [min: 2ms, max: 75ms, s.d.: 23ms] │
+└───────────────────────────────────────────────────────────────┘
