@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: nova-abarrotes-uvm-etg
+    runtime: node
+    plan: free
+    autoDeployTrigger: off
+    buildCommand: pnpm install --frozen-lockfile --ignore-scripts && pnpm test
+    startCommand: node src/server.js
+    healthCheckPath: /v1/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: 24.24.0
+      - key: JWT_SECRET
+        generateValue: true
