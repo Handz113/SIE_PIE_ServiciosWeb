@@ -39,6 +39,20 @@ export function errorHandler(err, req, res, next) {
     });
   }
 
+  if (err?.type === 'entity.too.large') {
+    return res.status(413).json({
+      error: 'Cuerpo demasiado grande',
+      mensaje: 'El cuerpo de la petición supera el tamaño máximo permitido (1 MB).',
+    });
+  }
+
+  if (err?.type === 'charset.unsupported' || err?.type === 'encoding.unsupported') {
+    return res.status(415).json({
+      error: 'Tipo de contenido no soportado',
+      mensaje: 'Envía el cuerpo como JSON codificado en UTF-8.',
+    });
+  }
+
   if (err instanceof HttpError) {
     return res.status(err.statusCode).json({
       error: err.error,

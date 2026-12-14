@@ -5,22 +5,7 @@ import {
   listarPedidos as listarPedidosService,
   obtenerPedido as obtenerPedidoService,
 } from '../services/pedidos.service.js';
-import { HttpError } from '../middlewares/error.middleware.js';
-
-/**
- * Validación de entrada común a POST y PUT: el cuerpo debe ser un objeto JSON.
- * Las reglas de negocio (productos, cantidades, existencias, estado) se validan en el servicio.
- */
-function exigirCuerpoJson(req) {
-  if (!req.is('application/json')) {
-    throw new HttpError(415, 'Tipo de contenido no soportado', "Envía el cuerpo con 'Content-Type: application/json'.");
-  }
-  const cuerpo = req.body;
-  if (cuerpo === null || typeof cuerpo !== 'object' || Array.isArray(cuerpo)) {
-    throw new HttpError(400, 'Datos inválidos', 'El cuerpo de la petición debe ser un objeto JSON.');
-  }
-  return cuerpo;
-}
+import { exigirCuerpoJson } from '../middlewares/json.middleware.js';
 
 /**
  * CREATE — `POST /v1/pedidos`

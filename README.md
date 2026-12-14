@@ -39,6 +39,7 @@ El sistema sigue una arquitectura en cuatro capas (Presentación, Servicios, Neg
 │   │   └── pedidos.data.js         # Repositorio en memoria de pedidos
 │   ├── middlewares/
 │   │   ├── auth.middleware.js      # Verificación JWT Bearer para rutas protegidas
+│   │   ├── json.middleware.js      # Exige Content-Type JSON y cuerpo objeto en POST/PUT
 │   │   └── error.middleware.js     # Clase HttpError, 404 y manejador global JSON
 │   ├── routes/
 │   │   ├── auth.routes.js          # Rutas de autenticación (/v1/autenticacion)
@@ -49,10 +50,11 @@ El sistema sigue una arquitectura en cuatro capas (Presentación, Servicios, Neg
 │   │   ├── catalogo.service.js     # Lógica de negocio, validaciones y paginación
 │   │   └── pedidos.service.js      # Reglas de negocio de pedidos: validación, existencias y baja lógica
 │   ├── app.js                      # Configuración de Express, logger y montaje /v1
-│   └── server.js                   # Punto de entrada HTTP (HOST y PORT)
+│   └── server.js                   # Punto de entrada HTTP (HOST, PORT y URL en red LAN)
 ├── postman/
 │   └── NovaAbarrotes_Pedidos.postman_collection.json  # Colección de pruebas (Postman / Insomnia)
 ├── test/
+│   ├── formato-json.test.js        # Pruebas del formato JSON uniforme y códigos de error
 │   └── pedidos.test.js             # Pruebas automáticas del CRUD de pedidos (node:test)
 ├── .env.example                    # Plantilla de variables de entorno
 ├── .gitignore                      # Exclusión de node_modules, .env, logs y cachés
@@ -69,17 +71,47 @@ Todos los recursos están versionados bajo el prefijo `/v1` y devuelven respuest
 
 | Método | Endpoint | Acción CRUD | Estado | Descripción | Códigos HTTP |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `POST` | `/v1/autenticacion` | Create | Implementado (Fase 1) | Verifica credenciales (`correo`, `password`) y emite un token JWT. | `200`, `400`, `401` |
+| `POST` | `/v1/autenticacion` | Create | Implementado (Fase 1) | Verifica credenciales (`correo`, `password`) y emite un token JWT. | `200`, `400`, `401`, `415` |
 | `GET` | `/v1/categorias` | Read | Implementado (Fase 1) | Obtiene el listado de categorías del catálogo de abarrotes. | `200` |
 | `GET` | `/v1/productos` | Read | Implementado (Fase 1) | Lista productos con filtros (`categoriaId`, `buscar`) y paginación (`page`, `limit`). | `200`, `400` |
 | `GET` | `/v1/productos/{id}` | Read | Implementado (Fase 1) | Consulta detalle, precio, fotografía, presentación y existencias de un producto. | `200`, `400`, `404` |
-| `POST` | `/v1/pedidos` | Create | Implementado (Fase 2) | Valida carrito, reserva inventario y crea un pedido (idempotente con `idempotency_key`). | `201`, `200`, `400`, `401`, `403`, `409` |
+| `POST` | `/v1/pedidos` | Create | Implementado (Fase 2) | Valida carrito, reserva inventario y crea un pedido (idempotente con `idempotency_key`). | `201`, `200`, `400`, `401`, `403`, `409`, `415` |
 | `GET` | `/v1/pedidos` | Read | Implementado (Fase 2) | Historial de pedidos (el cliente ve solo los suyos; filtros `estado`, `cliente_id`). | `200`, `400`, `401` |
 | `GET` | `/v1/pedidos/{id}` | Read | Implementado (Fase 2) | Consulta el detalle de un pedido del cliente autenticado. | `200`, `400`, `401`, `403`, `404` |
-| `PUT` | `/v1/pedidos/{id}` | Update | Implementado (Fase 2) | Modifica un pedido `CONFIRMADO` y ajusta reservas por diferencia. | `200`, `400`, `401`, `403`, `404`, `409` |
+| `PUT` | `/v1/pedidos/{id}` | Update | Implementado (Fase 2) | Modifica un pedido `CONFIRMADO` y ajusta reservas por diferencia. | `200`, `400`, `401`, `403`, `404`, `409`, `415` |
 | `DELETE` | `/v1/pedidos/{id}` | Delete | Implementado (Fase 2) | Baja lógica (`CANCELADO`) de un pedido `CONFIRMADO` y liberación de stock. | `204`, `401`, `403`, `404`, `409` |
 
 > Todas las rutas de `/v1/pedidos` requieren `Authorization: Bearer <token>`.
+
+### Formato uniforme de respuestas
+
+* Todas las respuestas con cuerpo se envían con `Content-Type: application/json; charset=utf-8` (`204 No Content` no lleva cuerpo).
+* El middleware `express.json({ limit: '1mb' })` convierte el cuerpo de las peticiones en objetos JavaScript; `POST` y `PUT` exigen `Content-Type: application/json`.
+* Todos los errores tienen la misma estructura:
+
+```json
+{
+  "error": "Datos inválidos",
+  "mensaje": "Una o más partidas tienen datos incorrectos.",
+  "detalles": [ { "partida": 0, "campo": "cantidad", "mensaje": "..." } ]
+}
+```
+
+(`detalles` solo aparece cuando hay información adicional.)
+
+| Código | Cuándo se usa |
+| :--- | :--- |
+| `200 OK` | Consulta, login o actualización correcta. |
+| `201 Created` | Pedido creado. |
+| `204 No Content` | Pedido cancelado (baja lógica). |
+| `400 Bad Request` | JSON mal formado o datos inválidos. |
+| `401 Unauthorized` | Falta el token, es inválido o expiró; credenciales incorrectas. |
+| `403 Forbidden` | El usuario no tiene permiso sobre el recurso. |
+| `404 Not Found` | La ruta o el recurso no existe. |
+| `409 Conflict` | Existencias insuficientes o estado del pedido que no permite el cambio. |
+| `413 Payload Too Large` | El cuerpo supera 1 MB. |
+| `415 Unsupported Media Type` | El cuerpo no se envió como JSON (UTF-8). |
+| `500 Internal Server Error` | Error inesperado (sin exponer detalles internos). |
 
 ---
 
@@ -146,7 +178,19 @@ Todos los recursos están versionados bajo el prefijo `/v1` y devuelven respuest
      ```
 
 5. **Ejecución en red LAN (pruebas desde móvil Android o Postman externo):**
-   El servidor escucha por defecto en `HOST=0.0.0.0` y `PORT=3000`. Consulta tu IP local (por ejemplo `ipconfig` en Windows) y consume la API desde otro dispositivo en la misma red usando `http://<TU_IP_LOCAL>:3000/v1`.
+   El servidor escucha por defecto en `HOST=0.0.0.0` y `PORT=3000`, es decir, en todas las interfaces de red del equipo. Al arrancar, la consola muestra la URL para la red local, por ejemplo:
+   ```text
+    URL local      : http://localhost:3000/v1
+    Escuchando en  : http://0.0.0.0:3000/v1
+    URL en red LAN : http://192.168.1.70:3000/v1
+   ```
+   Desde otro equipo o celular conectado a **la misma red Wi-Fi**, usa esa URL (por ejemplo `GET http://192.168.1.70:3000/v1/productos`).
+
+   Si la petición no llega, abre el puerto en el firewall de Windows (PowerShell como administrador):
+   ```powershell
+   New-NetFirewallRule -DisplayName "Nova Abarrotes API 3000" -Direction Inbound -Protocol TCP -LocalPort 3000 -Action Allow -Profile Private
+   ```
+   La red Wi-Fi debe estar marcada como **Privada** en Windows. Para quitar la regla al terminar: `Remove-NetFirewallRule -DisplayName "Nova Abarrotes API 3000"`. Algunas redes escolares o públicas aíslan a los dispositivos entre sí; en ese caso usa el hotspot del celular.
 
 ---
 
@@ -160,7 +204,7 @@ Todos los recursos están versionados bajo el prefijo `/v1` y devuelven respuest
    - `cliente2@novaabarrotes.com` / `Cliente2026!` (`CLIENTE`, id 105)
 3. Para peticiones `POST` y `PUT`, selecciona **Body -> raw -> JSON** e incluye el encabezado `Content-Type: application/json`.
 4. Importa `postman/NovaAbarrotes_Pedidos.postman_collection.json` (Postman: *Import*; Insomnia: *Import → From File*) y ejecuta la colección completa con el *Runner*: guarda los tokens y el `pedidoId` automáticamente.
-5. Verifica los códigos de estado esperados (`200`, `201`, `204`, `400`, `401`, `403`, `404`, `409`) y guarda las capturas de pantalla como evidencia para la sección **3.4 Testeo del servicio web**.
+5. Verifica los códigos de estado esperados (`200`, `201`, `204`, `400`, `401`, `403`, `404`, `409`, `413`, `415`) y guarda las capturas de pantalla como evidencia para la sección **3.4 Testeo del servicio web**.
 
 ### Pruebas automáticas
 
@@ -168,7 +212,7 @@ Todos los recursos están versionados bajo el prefijo `/v1` y devuelven respuest
 pnpm test
 ```
 
-Ejecuta 12 pruebas de integración del flujo de pedidos (creación, idempotencia, validaciones, existencias, permisos, actualización, baja lógica y pedidos simultáneos).
+Ejecuta 12 pruebas de integración del flujo de pedidos (creación, idempotencia, validaciones, existencias, permisos, actualización, baja lógica y pedidos simultáneos) y 7 pruebas del formato JSON uniforme (400, 401, 404, 413 y 415 con la misma estructura de error).
 
 ---
 
