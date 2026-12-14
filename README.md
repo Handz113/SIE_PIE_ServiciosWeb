@@ -178,3 +178,7 @@ Ejecuta 12 pruebas de integración del flujo de pedidos (creación, idempotencia
 * De la Cruz De la Cruz Brian
 * Trinidad García Emanuel
 * Urbina Alcasena Karla Jessica Cecilia
+
+## Validación y disponibilidad
+
+Consulta las [pruebas y resultados de Newman](docs/PRUEBAS.md) y la [guía de Render](docs/DEPLOY.md). En esta versión, `GET /v1/health` devuelve el estado del proceso, su versión, el entorno y los segundos de actividad.
