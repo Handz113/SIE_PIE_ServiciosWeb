@@ -1,0 +1,353 @@
+{
+  "info": {
+    "name": "Nova Abarrotes | Sesión, catálogo y monitoreo",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000"
+    }
+  ],
+  "item": [
+    {
+      "name": "Disponibilidad",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/v1/health"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('Respuesta JSON', () => pm.response.to.be.json);",
+              "pm.test('Contenido esperado', () => {",
+              "  const j = pm.response.json();",
+              "  pm.expect(Boolean(j.status === 'OK' && j.uptime >= 0)).to.be.true;",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Inicio de sesión",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/v1/autenticacion",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"correo\":\"cliente@novaabarrotes.com\",\"password\":\"Cliente2026!\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('Respuesta JSON', () => pm.response.to.be.json);",
+              "pm.test('Contenido esperado', () => {",
+              "  const j = pm.response.json();",
+              "  pm.expect(Boolean(j.tipo === 'Bearer' && !!j.token && j.usuario.id === 104)).to.be.true;",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Contraseña incorrecta",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/v1/autenticacion",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"correo\":\"cliente@novaabarrotes.com\",\"password\":\"incorrecta\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 401', () => pm.response.to.have.status(401));",
+              "pm.test('Respuesta JSON', () => pm.response.to.be.json);",
+              "pm.test('Contenido esperado', () => {",
+              "  const j = pm.response.json();",
+              "  pm.expect(Boolean(j.error && !j.token)).to.be.true;",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Credenciales incompletas",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/v1/autenticacion",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"correo\":\"cliente@novaabarrotes.com\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+              "pm.test('Respuesta JSON', () => pm.response.to.be.json);",
+              "pm.test('Contenido esperado', () => {",
+              "  const j = pm.response.json();",
+              "  pm.expect(Boolean(j.error && !j.token)).to.be.true;",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "JSON incompleto",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/v1/autenticacion",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"correo\":"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+              "pm.test('Respuesta JSON', () => pm.response.to.be.json);",
+              "pm.test('Contenido esperado', () => {",
+              "  const j = pm.response.json();",
+              "  pm.expect(Boolean(j.error === 'JSON inválido')).to.be.true;",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Categorías",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/v1/categorias"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('Respuesta JSON', () => pm.response.to.be.json);",
+              "pm.test('Contenido esperado', () => {",
+              "  const j = pm.response.json();",
+              "  pm.expect(Boolean(j.total > 0 && j.categorias.length === j.total)).to.be.true;",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Paginación",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/v1/productos?page=1&limit=2"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('Respuesta JSON', () => pm.response.to.be.json);",
+              "pm.test('Contenido esperado', () => {",
+              "  const j = pm.response.json();",
+              "  pm.expect(Boolean(j.productos.length === 2 && j.paginacion.page === 1)).to.be.true;",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Buscar arroz",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/v1/productos?buscar=ARROZ"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('Respuesta JSON', () => pm.response.to.be.json);",
+              "pm.test('Contenido esperado', () => {",
+              "  const j = pm.response.json();",
+              "  pm.expect(Boolean(j.productos.length && j.productos.every(p => /arroz/i.test(p.nombre)))).to.be.true;",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Filtrar alimentos",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/v1/productos?categoriaId=1"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('Respuesta JSON', () => pm.response.to.be.json);",
+              "pm.test('Contenido esperado', () => {",
+              "  const j = pm.response.json();",
+              "  pm.expect(Boolean(j.productos.length && j.productos.every(p => p.categoriaId === 1))).to.be.true;",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Detalle del producto",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/v1/productos/1"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('Respuesta JSON', () => pm.response.to.be.json);",
+              "pm.test('Contenido esperado', () => {",
+              "  const j = pm.response.json();",
+              "  pm.expect(Boolean(j.id === 1 && j.precio > 0 && j.existencias >= 0)).to.be.true;",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Producto inexistente",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/v1/productos/999999"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 404', () => pm.response.to.have.status(404));",
+              "pm.test('Respuesta JSON', () => pm.response.to.be.json);",
+              "pm.test('Contenido esperado', () => {",
+              "  const j = pm.response.json();",
+              "  pm.expect(Boolean(j.error === 'Producto no encontrado')).to.be.true;",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Página inválida",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/v1/productos?page=0"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+              "pm.test('Respuesta JSON', () => pm.response.to.be.json);",
+              "pm.test('Contenido esperado', () => {",
+              "  const j = pm.response.json();",
+              "  pm.expect(Boolean(j.error && j.mensaje)).to.be.true;",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Ruta desconocida",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/v1/ruta-inexistente"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 404', () => pm.response.to.have.status(404));",
+              "pm.test('Respuesta JSON', () => pm.response.to.be.json);",
+              "pm.test('Contenido esperado', () => {",
+              "  const j = pm.response.json();",
+              "  pm.expect(Boolean(j.error && j.mensaje)).to.be.true;",
+              "});"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
